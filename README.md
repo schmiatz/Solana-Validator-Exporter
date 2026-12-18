@@ -137,7 +137,7 @@ A pre-built dashboard is included in `grafana/solana.json`.
 
 1. Open Grafana → **Dashboards** → **Import**
 2. Upload `grafana/solana.json` or paste its contents
-3. Select your Prometheus datasource when prompted
-4. Click **Import**
+3. Click **Import**
 
-The dashboard includes a `$vote_account` dropdown that auto-populates from your metrics.
+The dashboard automatically uses your default Prometheus datasource. A `Datasource` dropdown lets you switch to
+another one, and a `$vote_account` dropdown auto-populates from your metrics.
