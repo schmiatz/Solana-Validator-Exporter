@@ -1,6 +1,10 @@
 # Global configuration
 port: 9090
 
+# Validator Admission Ticket fee per epoch in SOL (Alpenglow). Used for
+# solana_vote_account_vat_epochs_covered. Default 0.8, set to 0 to disable.
+# vat_fee_sol: 0.8
+
 # RPC URLs for different networks (at least one required)
 rpc_url_mainnet: "https://api.mainnet-beta.solana.com"
 #rpc_url_testnet: "https://api.testnet.solana.com"  # Optional

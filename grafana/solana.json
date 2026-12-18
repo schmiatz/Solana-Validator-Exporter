@@ -300,18 +300,23 @@
       "pluginVersion": "11.1.0",
       "targets": [
         {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "solana_vote_credit_rank{vote_account=\"$vote_account\"}",
+          "expr": "solana_vote_credits_performance_rank{vote_account=\"$vote_account\"}",
           "instant": true,
-          "legendFormat": "Vote Credit Rank",
+          "legendFormat": "Performance Rank",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Vote Credit Rank",
+      "title": "Performance Rank",
       "transparent": true,
-      "type": "stat"
+      "type": "stat",
+      "description": "Rank by vote credits per stake among non-delinquent staked validators (1 = best)"
     },
     {
       "datasource": {
@@ -329,12 +334,20 @@
             "mode": "absolute",
             "steps": [
               {
-                "color": "green",
+                "color": "red",
                 "value": null
+              },
+              {
+                "color": "orange",
+                "value": 0.95
+              },
+              {
+                "color": "green",
+                "value": 0.99
               }
             ]
           },
-          "unit": "percent"
+          "unit": "percentunit"
         },
         "overrides": []
       },
@@ -369,16 +382,17 @@
           },
           "editorMode": "code",
           "exemplar": false,
-          "expr": "solana_vote_credits_efficiency{vote_account=\"$vote_account\"} / 100",
+          "expr": "solana_vote_credits_performance{vote_account=\"$vote_account\"}",
           "instant": true,
-          "legendFormat": "Skip Rate",
+          "legendFormat": "Vote Performance",
           "range": false,
           "refId": "A"
         }
       ],
-      "title": "Vote Efficiency ",
+      "title": "Vote Performance",
       "transparent": true,
-      "type": "stat"
+      "type": "stat",
+      "description": "Credits per stake relative to the cluster average this epoch (100% = cluster average)"
     },
     {
       "datasource": {
@@ -794,9 +808,16 @@
         {
           "editorMode": "code",
           "expr": "solana_identity_balance{vote_account=\"$vote_account\"} / 1e9",
-          "legendFormat": "Identity Account",
+          "legendFormat": "Identity",
           "range": true,
           "refId": "A"
+        },
+        {
+          "editorMode": "code",
+          "expr": "solana_vote_account_balance{vote_account=\"$vote_account\"} / 1e9",
+          "legendFormat": "Vote Account",
+          "range": true,
+          "refId": "B"
         }
       ],
       "title": "Balances (SOL)",
@@ -1487,8 +1508,7 @@
               "mode": "off"
             }
           },
-          "decimals": 0,
-          "displayName": "Vote Credits",
+          "decimals": 2,
           "fieldMinMax": false,
           "mappings": [],
           "thresholds": {
@@ -1500,7 +1520,7 @@
               }
             ]
           },
-          "unit": "Credits"
+          "unit": "percentunit"
         },
         "overrides": []
       },
@@ -1530,17 +1550,18 @@
             "uid": "${DS_PROMETHEUS}"
           },
           "editorMode": "code",
-          "expr": "solana_vote_credits_max{vote_account=\"$vote_account\"} - solana_vote_credits_earned{vote_account=\"$vote_account\"}",
-          "hide": false,
+          "exemplar": false,
+          "expr": "solana_vote_credits_performance{vote_account=\"$vote_account\"}",
           "instant": false,
-          "legendFormat": "__auto",
+          "legendFormat": "Performance",
           "range": true,
-          "refId": "C"
+          "refId": "A"
         }
       ],
-      "title": "Missed Vote Credits",
+      "title": "Vote Performance vs Cluster",
       "transparent": true,
-      "type": "timeseries"
+      "type": "timeseries",
+      "description": "Credits per stake relative to the cluster average (100% = average). Noisy early in an epoch."
     },
     {
       "datasource": {
@@ -1745,6 +1766,317 @@
       "title": "Deactivating Stake Accounts",
       "transparent": true,
       "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 3
+              },
+              {
+                "color": "green",
+                "value": 10
+              }
+            ]
+          },
+          "unit": "none",
+          "decimals": 1
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 0,
+        "y": 29
+      },
+      "id": 50,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "solana_vote_account_vat_epochs_covered{vote_account=\"$vote_account\"}",
+          "instant": true,
+          "legendFormat": "VAT Epochs Covered",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "VAT Epochs Covered",
+      "transparent": true,
+      "type": "stat",
+      "description": "Epochs of Validator Admission Ticket fees the vote account balance (above rent-exempt minimum) can pay. Below 1 the validator stops voting and producing blocks."
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 32
+              },
+              {
+                "color": "red",
+                "value": 128
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 6,
+        "y": 29
+      },
+      "id": 51,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "solana_vote_lag_slots{vote_account=\"$vote_account\"}",
+          "instant": true,
+          "legendFormat": "Vote Lag",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Vote Lag",
+      "transparent": true,
+      "type": "stat",
+      "description": "Finalized slot minus last voted slot"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "0": {
+                  "text": "No",
+                  "index": 0
+                },
+                "1": {
+                  "text": "Yes",
+                  "index": 1
+                }
+              }
+            }
+          ],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 1
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 12,
+        "y": 29
+      },
+      "id": 52,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "solana_delinquent{vote_account=\"$vote_account\"}",
+          "instant": true,
+          "legendFormat": "Delinquent",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Delinquent",
+      "transparent": true,
+      "type": "stat",
+      "description": "Whether the vote account is delinquent"
+    },
+    {
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "orange",
+                "value": 90
+              },
+              {
+                "color": "red",
+                "value": 300
+              }
+            ]
+          },
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 3,
+        "w": 6,
+        "x": 18,
+        "y": 29
+      },
+      "id": 53,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "11.1.0",
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "editorMode": "code",
+          "exemplar": false,
+          "expr": "time() - min(solana_exporter_last_success_timestamp{vote_account=\"$vote_account\", method=~\"slot|epoch_info|vote_accounts\"})",
+          "instant": true,
+          "legendFormat": "Exporter Data Age",
+          "range": false,
+          "refId": "A"
+        }
+      ],
+      "title": "Exporter Data Age",
+      "transparent": true,
+      "type": "stat",
+      "description": "Seconds since the oldest of the core data sources (slot, epoch info, vote accounts) was last fetched successfully"
     }
   ],
   "refresh": "5s",
